@@ -1,40 +1,175 @@
-import { cleanLines } from './model.mjs';
-const input = document.querySelector('#input');
-const output = document.querySelector('#output');
-const status = document.querySelector('#status');
-const copy = document.querySelector('#copy');
-function update() {
-  const result = cleanLines(input.value);
-  output.value = result.text;
-  status.textContent = result.count
-    ? `${result.count} unique ${result.count === 1 ? 'line' : 'lines'}. ${result.removed} ${result.removed === 1 ? 'duplicate' : 'duplicates'} removed.`
-    : 'Paste one item per line or restore the example.';
-  copy.disabled = result.count === 0;
+import {samples,maxStep,timeoutMs,worker} from "./config.mjs";
+import {plan,clock,local,gateTarget,waitDescription,daysUTC,flightsFor} from "./model.mjs";
+
+const $=key=>document.getElementById(key);
+function node(tag,text){
+  const n=document.createElement(tag);
+  if(text!=null)n.textContent=text;
+  return n;
 }
-input.addEventListener('input', update);
-document.querySelector('#sample').addEventListener('click', () => {
-  input.value = input.defaultValue;
-  update();
-});
-document.querySelector('#clear').addEventListener('click', () => {
-  input.value = '';
-  update();
-  input.focus();
-});
-if (navigator.clipboard && window.isSecureContext) {
-  copy.hidden = false;
-  copy.disabled = true;
-  copy.addEventListener('click', async () => {
-    try {
-      await navigator.clipboard.writeText(output.value);
-      status.textContent = 'Result copied.';
-    } catch {
-      output.focus();
-      output.select();
-      status.textContent = 'Copy was unavailable. The result is selected so you can copy it manually.';
-    }
+const stages={
+  bag:"Check-in & bag drop", queue:"Security queue", screening:"Screening",
+  walk:"Walk & other stops", reserve:"Extra time to keep"
+};
+function render(preset){
+  const fields=Object.fromEntries(["arrival","deadline",...Object.keys(stages)].map(k=>[k,$(k).value]));
+  fields.next=$("next").checked;
+  $("mode").textContent=preset?"Example · "+preset.name:"Your scenario";
+  document.querySelectorAll("[data-sample]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.sample===preset?.id)));
+  let result;
+  try{result=plan(fields)}
+  catch(e){
+    $("figures").hidden=$("details").hidden=true;
+    $("carry").textContent=$("error").textContent=e.message;
+    return;
+  }
+  const {start,end,gate,margin,reserve,left,maxQueue,segments}=result;
+  $("figures").hidden=$("details").hidden=false;
+  $("error").textContent="";
+  $("gate").textContent=clock(gate);
+  $("finish").textContent=clock(end);
+  const timing=margin<0?-margin+" min late":margin===0?"At the deadline":margin+" min early";
+  $("result").textContent=timing+(left>=0?" · "+left+" min beyond reserve":" · "+(-left)+" min short of plan");
+  $("result").className=left<0?"short":"";
+  $("carry").textContent="Gate "+clock(gate)+" · "+timing;
+  $("steps").replaceChildren();
+  $("strip").replaceChildren();
+  let t=start;
+  const parts=[...segments,Math.max(0,left)];
+  const names=[...Object.values(stages),"Beyond reserve"];
+  parts.forEach((m,i)=>{
+    t+=m;
+    if(!m)return;
+    const item=node("li");
+    const swatch=node("i");
+    swatch.className="stage"+i;
+    item.append(swatch,node("span",names[i]),node("b",m+" min"),node("span",clock(t)));
+    $("steps").append(item);
+    const block=swatch.cloneNode();
+    block.style.flexGrow=m;
+    $("strip").append(block);
   });
+  $("limit").textContent=maxQueue>=0?
+    "A queue of up to "+maxQueue+" min fits your "+reserve+" min reserve.":
+    "Even with no queue, you would need "+(-maxQueue)+" more min to keep your reserve.";
+  $("stress").textContent="If the queue takes 15 min longer, you reach the gate at "+clock(gate+15)+
+    (margin>15?", "+(margin-15)+" min early.":margin===15?", right at the deadline.":", "+(15-margin)+" min late.");
 }
-if (input.value) update();
-// Namespace future preference storage as coolcode:<tool-id>:<key>.
-// Do not persist pasted text or uploads by default.
+for(const [id,name] of Object.entries(stages)){
+  const label=node("label",name);
+  const input=node("input");
+  Object.assign(input,{type:"number",inputMode:"numeric",min:"0",max:String(maxStep),step:"1",id,required:true});
+  label.append(input);
+  $("estimates").append(label);
+}
+for(const preset of samples){
+  const b=node("button",preset.name);
+  b.dataset.sample=preset.id;
+  b.onclick=()=>{
+    for(const key of ["arrival","deadline",...Object.keys(stages)])$(key).value=preset[key];
+    $("next").checked=preset.next;
+    render(preset);
+  };
+  $("examples").append(b);
+}
+document.querySelector(".controls").oninput=()=>render();
+document.querySelector("[data-sample]").click();
+
+let departures=[],waits=[],filtered=[];
+function showFlight(){
+  const entry=filtered[$("selected").value];
+  $("target").hidden=!entry || /cancel|departed/i.test(entry.status||"");
+  $("computed").textContent="";
+  if(!entry){$("flight").textContent="No matching departures.";return}
+  $("flight").textContent=[entry.flight,entry.destination,"Scheduled "+local(entry.departure),
+    local(entry.projected) && "Estimated "+local(entry.projected),entry.terminal && "Terminal "+entry.terminal,
+    entry.gate && "Gate "+entry.gate,entry.status].filter(Boolean).join(" · ");
+  if($("before").value && !$("target").hidden){
+    try{
+      $("computed").textContent="Gate deadline based on the schedule: "+gateTarget(entry.departure,$("before").value)+
+        " Stockholm. Enter that local time above and check the day.";
+    }catch(e){$("computed").textContent=e.message}
+  }
+}
+function filter(){
+  filtered=flightsFor(departures,$("term").value);
+  $("selected").replaceChildren();
+  filtered.forEach((row,i)=>$("selected").add(new Option([local(row.departure),row.flight,row.destination].filter(Boolean).join(" · "),i)));
+  $("selected").disabled=!filtered.length;
+  $("before").value="";
+  showFlight();
+}
+function drawWaits(){
+  $("queues").replaceChildren();
+  for(const row of waits){
+    const li=node("li");
+    li.append(node("b",[row.name,row.terminal && "Terminal "+row.terminal,row.fastTrack && "Fast track"].filter(Boolean).join(" · ")),
+      node("strong",waitDescription(row,Date.now())),node("small",local(row.asOf)+" Stockholm"));
+    $("queues").append(li);
+  }
+}
+$("before").max=maxStep;
+$("before").oninput=showFlight;
+$("term").oninput=filter;
+$("selected").onchange=()=>{$("before").value="";showFlight()};
+for(const [index,day] of daysUTC(Date.now()).entries())$("day").add(new Option(day+(index===1?" · today":""),day,false,index===1));
+$("day").onchange=()=>{$("board").hidden=true;waits=[]};
+setInterval(()=>{if(waits.length)drawWaits()},15000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden && waits.length)drawWaits()});
+const messages={
+  missing:"Connection pending. The Swedavia key is missing.",
+  rejected:"Swedavia rejected the API credentials.",
+  invalid:"Swedavia returned unreadable data.",
+  quota:"Swedavia quota reached. Try again later.",
+  limited:"Lookup limit reached. Try again later.",
+  bad_request:"Date unavailable. Reload the page for current dates.",
+};
+async function load(path,status,draw){
+  const controller=new AbortController();
+  const timer=setTimeout(()=>controller.abort(),timeoutMs);
+  $(status).className="";
+  $(status).textContent="Checking…";
+  try{
+    const query=new URLSearchParams({airport:"ARN"});
+    if(path==="departures")query.set("date",$("day").value);
+    const response=await fetch(worker+"/"+path+"?"+query,{signal:controller.signal,credentials:"omit",referrerPolicy:"no-referrer"});
+    const body=await response.json();
+    if(!response.ok)throw new Error(body?.error?.code||"upstream");
+    if(!Array.isArray(body.results)||!body.results.length||!local(body.fetchedAt))throw new Error("invalid");
+    const detail=draw(body.results);
+    $(status).textContent=detail+" · Retrieved "+local(body.fetchedAt)+" Stockholm"+(body.truncated?" · Partial list":"");
+  }catch(err){
+    $(status).className="fail";
+    $(status).textContent=(path==="airports"?"Airport information: ":"")+
+      (Object.hasOwn(messages,err.message)?messages[err.message]:"Swedavia unavailable. Use the official links or try again later.");
+  }finally{clearTimeout(timer)}
+}
+$("lookup").onclick=async()=>{
+  $("lookup").disabled=$("day").disabled=true;
+  $("board").hidden=false;
+  $("find").hidden=true;
+  $("term").value="";
+  departures=filtered=waits=[];
+  drawWaits();
+  await Promise.all([
+    load("airports","airportStatus",rows=>{
+      const airport=rows.find(x=>x.code==="ARN");
+      if(!airport?.name)throw new Error("invalid");
+      return airport.name;
+    }),
+    load("departures","flightStatus",rows=>{
+      departures=flightsFor(rows,"");
+      if(!departures.length)throw new Error("invalid");
+      filter();
+      $("find").hidden=false;
+      return departures.length+" departures";
+    }),
+    load("wait","queueStatus",rows=>{
+      if(!rows.every(x=>x.name && local(x.asOf)))throw new Error("invalid");
+      waits=rows;
+      drawWaits();
+      return "Current estimates";
+    })
+  ]);
+  $("lookup").disabled=$("day").disabled=false;
+};

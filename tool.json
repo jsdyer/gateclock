@@ -1,16 +1,27 @@
 {
-  "id": "coolcode-tool-template",
-  "title": "CoolCode Tool Starter",
-  "description": "A browser-only example that trims lines and removes exact duplicates.",
-  "category": "security",
-  "tags": ["text", "lines", "duplicates"],
-  "icon": "scan-search",
-  "url": "/coolcode-tool-template/",
-  "source": "https://github.com/jsdyer/coolcode-tool-template",
+  "id": "gateclock",
+  "title": "Gate Clock",
+  "description": "Compare the time you have before boarding with check-in, security and walking time. Change a queue estimate and see when you would reach the gate.",
+  "category": "places",
+  "tags": [
+    "airport",
+    "security queue",
+    "boarding",
+    "travel",
+    "Stockholm",
+    "Arlanda",
+    "Swedavia",
+    "check-in",
+    "flight",
+    "ARN"
+  ],
+  "icon": "plane",
+  "url": "/gateclock/",
+  "source": "https://github.com/jsdyer/gateclock",
   "hosting": "project",
   "access": "browser",
   "data_info": {
-    "mode": "local",
-    "detail": "The browser reads the text you paste and compares its lines."
+    "mode": "mixed",
+    "detail": "Manual time estimates and optional Swedavia departure and checkpoint lookups at Stockholm Arlanda."
   }
 }
