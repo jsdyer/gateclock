@@ -32,7 +32,7 @@ input[type=time]{font-weight:650;font-size:1.16rem;min-height:50px}
 .examples button:hover,.examples button[aria-pressed=true]{background:var(--yellow);border-color:var(--yellow);color:var(--ink)}
 .ticket{display:grid;grid-template-columns:1.16fr 1fr;position:relative;background:white;border-radius:1rem;box-shadow:0 9px 26px #152d4417}
 .output{border-right:2px dashed var(--line);padding-bottom:1.55rem;min-width:0}
-.band,.times,.controls,#details,#result,#error,#arlanda,.notes{padding-left:clamp(1rem,3vw,2rem);padding-right:clamp(1rem,3vw,2rem)}
+.band,.times,.controls,#details,#result,#error,#arlanda,#schiphol,.notes{padding-left:clamp(1rem,3vw,2rem);padding-right:clamp(1rem,3vw,2rem)}
 .band,.times,#summary{background:var(--yellow)}
 .band{border-radius:1rem 0 0 0;justify-content:space-between;padding-top:1rem;padding-bottom:.9rem;border-bottom:1px dashed #a1841f;gap:.25rem;font-size:.88rem}
 .band small{text-transform:uppercase;letter-spacing:.045em;font-size:inherit;font-weight:800}
@@ -65,11 +65,18 @@ input[type=checkbox]{width:1.25rem;min-height:1.25rem;margin:.4rem 0;accent-colo
 #estimates{margin:.4rem 0 1rem}
 #estimates label{display:flex;justify-content:space-between;align-items:center;margin:.3rem 0}
 #estimates input{max-width:5.7rem;text-align:center}
-#arlanda,.notes{margin:1.6rem 0;background:var(--light);border:1px solid var(--line);border-radius:1rem;padding-top:1.6rem;padding-bottom:1.6rem}
-#arlanda h2 span{font:700 .82em var(--mono);background:var(--yellow);border-radius:.26rem;padding:.12em .38em}
+#arlanda,#schiphol,.notes{margin:1.6rem 0;background:var(--light);border:1px solid var(--line);border-radius:1rem;padding-top:1.6rem;padding-bottom:1.6rem}
+#arlanda h2 span,#schiphol h2 span{font:700 .82em var(--mono);background:var(--yellow);border-radius:.26rem;padding:.12em .38em}
 .load{align-items:end;margin:1rem 0}
 .load label{min-width:14rem}
-#arlanda p,.notes p{margin-top:.6rem;max-width:85ch}
+#arlanda p,#schiphol p,.notes p{margin-top:.6rem;max-width:85ch}
+#amsResults article{border:1px solid var(--line);border-radius:.65rem;margin-top:1rem;padding:0 1rem 1rem;background:#fff;overflow-wrap:anywhere}
+#amsResults h3{background:var(--ink);color:white;padding:.8rem 1rem;border-radius:.6rem .6rem 0 0;margin:0 -1rem}
+#amsResults h3 b{font:700 1.15rem var(--mono);color:var(--yellow);margin-right:.8rem}
+#amsResults dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr));gap:.7rem;margin:.85rem 0}
+#amsResults dl div{border-left:4px solid var(--yellow);padding-left:.6rem}
+#amsResults dt{font-size:.88rem;color:var(--hint)}
+#amsResults dd{margin:0;font:700 1rem/1.4 var(--mono)}
 .sources{margin-top:1.25rem}
 #board{margin:1rem 0;overflow-wrap:anywhere}
 .columns{gap:2rem}
@@ -108,7 +115,7 @@ input[type=checkbox]{width:1.25rem;min-height:1.25rem;margin:.4rem 0;accent-colo
   .load>*{width:100%}
 }
 @media print{
-  header,footer,.examples,.load,.sources,[data-coolcode-commitments]{display:none}
+  header,footer,.examples,.load,.sources,#schiphol,[data-coolcode-commitments]{display:none}
   body,:root{background:white;font-size:10pt}
   .brand,.intro{color:black}
   .wrap{width:100%}

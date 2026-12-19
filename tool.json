@@ -1,7 +1,7 @@
 {
   "id": "gateclock",
   "title": "Gate Clock",
-  "description": "Compare the time you have before boarding with check-in, security and walking time. Change a queue estimate and see when you would reach the gate.",
+  "description": "Estimate when you’ll reach the gate. Check Stockholm Arlanda security queues or look up a Schiphol arrival or departure by flight number.",
   "category": "places",
   "tags": [
     "airport",
@@ -13,7 +13,11 @@
     "Swedavia",
     "check-in",
     "flight",
-    "ARN"
+    "ARN",
+    "Amsterdam",
+    "Schiphol",
+    "AMS",
+    "airport pickup"
   ],
   "icon": "plane",
   "url": "/gateclock/",
@@ -22,6 +26,6 @@
   "access": "browser",
   "data_info": {
     "mode": "mixed",
-    "detail": "Manual time estimates and optional Swedavia departure and checkpoint lookups at Stockholm Arlanda."
+    "detail": "Manual estimates with optional Swedavia departures and queues at Arlanda and personal flight lookups at Amsterdam Schiphol."
   }
 }

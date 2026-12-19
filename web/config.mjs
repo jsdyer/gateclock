@@ -7,3 +7,4 @@ export const worker = "https://coolcode-mobility-api.jeffdyer.workers.dev";
 export const timeoutMs = 14000;
 export const maxAgeMinutes = 15;
 export const maxStep = 360;
+export const amsDisplayMinutes = 5;

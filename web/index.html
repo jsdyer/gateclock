@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="{{DESCRIPTION}}">
 <meta name="referrer" content="no-referrer">
-<title>Airport time calculator for check-in, security and boarding · CoolCode</title>
+<title>Airport time calculator and Schiphol flight lookup · CoolCode</title>
 <link rel="stylesheet" href="./style.css">
 <link rel="icon" href="./icon.svg">
 <script type="module" src="./app.mjs"></script>
@@ -14,12 +14,12 @@
 <body data-tool-id="{{TOOL_ID}}">
 <a class="skip" href="#main">Skip to calculator</a>
 <div class="wrap">
-<header><a href="https://coolcode.ca/">← CoolCode.ca</a><nav><a href="#arlanda">Arlanda board</a><a href="{{SOURCE_URL}}">Source code</a></nav></header>
+<header><a href="https://coolcode.ca/">← CoolCode.ca</a><nav><a href="#arlanda">Arlanda board</a><a href="#schiphol">Schiphol flight</a><a href="{{SOURCE_URL}}">Source code</a></nav></header>
 <main id="main">
 <div class="brand"><h1>{{TITLE}}</h1></div>
 <p class="intro">How much time will you have at the gate if the security line gets longer?</p>
 {{COMMITMENTS}}
-<noscript>Enable JavaScript for the calculator. For Arlanda, visit <a href="https://www.swedavia.com/arlanda/">Swedavia</a>.</noscript>
+<noscript>Enable JavaScript for the calculator and flight lookups, or use the official airport links below.</noscript>
 <div class="examples" id="examples"><strong>Try an example</strong></div>
 <div class="ticket">
 <section class="output" aria-label="Gate arrival estimate">
@@ -79,6 +79,19 @@
 </section>
 </div></div>
 <nav class="sources"><a href="https://www.swedavia.com/arlanda/departures/">Official departures</a><a href="https://www.swedavia.com/arlanda/security-control/">Security guidance</a><a href="https://www.swedavia.com/arlanda/tool/">When to arrive</a></nav>
+</section>
+<section id="schiphol" aria-labelledby="amsHeading">
+<h2 id="amsHeading">Amsterdam Schiphol <span>AMS</span></h2>
+<p>Check a flight for your own trip or to meet someone at arrivals. Use the scheduled date at Schiphol, even if the flight is delayed past midnight.</p>
+<form id="amsForm" class="load" autocomplete="off">
+<label>Flight number<input id="amsFlight" maxlength="10" placeholder="e.g. KL 1001" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="amsPrivacy"></label>
+<label>Scheduled date in Amsterdam<select id="amsDay"></select></label>
+<button id="amsCheck">Check flight</button>
+</form>
+<p id="amsPrivacy" class="note">Enter only a flight number, never a booking code. CoolCode’s Worker sends the flight number and date to Schiphol. Results clear after five minutes. All times are local to Amsterdam.</p>
+<p id="amsStatus" role="status"></p>
+<div id="amsResults" aria-live="polite"></div>
+<nav class="sources" aria-label="Schiphol sources"><a href="https://www.schiphol.nl/en/departures/">Official departures</a><a href="https://www.schiphol.nl/en/arrivals/">Official arrivals</a><a href="https://developer.schiphol.nl/apis/schiphol-public-flight-api-4-public-prd/docs/flight-statuses">Schiphol status guide</a></nav>
 </section>
 <section class="notes">
 <h2>How the clock works</h2>

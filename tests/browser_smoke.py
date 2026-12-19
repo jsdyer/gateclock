@@ -7,7 +7,7 @@ import os
 import shutil
 import tempfile
 import threading
-from urllib.parse import urlparse
+from urllib.parse import parse_qs,urlparse
 from playwright.sync_api import sync_playwright,expect
 ROOT=Path(__file__).resolve().parents[1]
 
@@ -46,7 +46,24 @@ def check(page,base,width):
               dict(name='Security Terminal 4 FastTrack',terminal='T4',fastTrack=True,minutes=10,overflow=False,asOf=now.isoformat()),
               dict(name='B',minutes=99,overflow=False,asOf=(now-timedelta(minutes=20)).isoformat()),
               dict(name='C',minutes=99,overflow=True,asOf=now.isoformat())]
-        if len(seen)>3:
+        if u.path=='/schiphol':
+            flight=parse_qs(u.query)['flight'][0]
+            if flight=='XX1':
+                data['results']=[dict(flight='XX001',scheduled='2026-12-31T22:20:00Z',
+                  arrival=False,route=['EDI'],states=['DEL','GCH'],gate='B8',updated='2026-12-31T21:52:00Z',
+                  expected='2026-12-31T23:10:00Z',closes='2026-12-31T22:55:00Z')]
+            elif flight=='XX2':
+                data['results']=[dict(flight='XX002',scheduled='2026-12-31T22:15:00Z',
+                  arrival=True,route=['EDI'],states=['AIR'],belt='2026-12-31T22:40:00Z',
+                  expected='2026-12-31T22:18:00Z')]
+            elif flight=='XX3':
+                code=403
+                data=dict(error=dict(code='rejected'))
+            elif flight=='XX4':
+                data['results']=[dict(flight='XX004',scheduled='2026-12-31T22:15:00Z',
+                  arrival=True,route=['EDI'],states=['DIV'])]
+                data['fetchedAt']=(now-timedelta(minutes=10)).isoformat()
+        elif len(seen)>3:
             code=403
             data=dict(error=dict(code='rejected'))
         route.fulfill(status=code,json=data,headers={'Access-Control-Allow-Origin':'*'})
@@ -102,6 +119,43 @@ def check(page,base,width):
     expect(page.locator('#flightStatus')).to_contain_text('rejected')
     expect(page.locator('#find')).to_be_hidden()
     expect(page.locator('#queues')).to_be_empty()
+    page.clock.set_fixed_time(now)
+    page.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
+    page.select_option('#amsDay','2026-12-31')
+    page.fill('#amsFlight','booking')
+    page.click('#amsCheck')
+    expect(page.locator('#amsStatus')).to_contain_text('airline code')
+    assert len(seen)==6
+    page.fill('#amsFlight',' xx 1')
+    page.press('#amsFlight','Enter')
+    expect(page.locator('#amsResults')).to_contain_text('Gate changed')
+    expect(page.locator('#amsResults')).to_contain_text('Flight record updated 2026-12-31 22:52 GMT+1')
+    expect(page.locator('#amsResults')).to_contain_text('2027-01-01 00:10 GMT+1')
+    assert seen[-1]==('/schiphol','flight=XX1&date=2026-12-31')
+    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+    assert page.input_value('#queue')=='1'
+    page.locator('#schiphol').screenshot(path=ROOT/'browser-checks'/f'ams-{width}.png')
+    page.emulate_media(media='print')
+    expect(page.locator('#schiphol')).to_be_hidden()
+    page.emulate_media(media='screen')
+    page.fill('#amsFlight','XX2')
+    expect(page.locator('#amsResults')).to_be_empty()
+    page.click('#amsCheck')
+    expect(page.locator('#amsResults')).to_contain_text('First bags expected')
+    expect(page.locator('#amsResults')).to_contain_text('Expected landing')
+    expect(page.locator('#amsResults')).not_to_contain_text('Gate closing')
+    page.clock.set_fixed_time(now+timedelta(minutes=6))
+    page.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
+    expect(page.locator('#amsResults')).to_be_empty()
+    expect(page.locator('#amsStatus')).to_contain_text('expired')
+    page.clock.set_fixed_time(now)
+    for number,expected in [('XX3','rejected'),('XX4','expired'),('XX5','No match')]:
+        page.fill('#amsFlight',number)
+        page.click('#amsCheck')
+        expect(page.locator('#amsStatus')).to_contain_text(expected)
+        expect(page.locator('#amsResults')).to_be_empty()
+    assert len(seen)==11
+    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
     assert not errors,errors
 
 def main():

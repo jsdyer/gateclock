@@ -1,4 +1,5 @@
-import {samples,maxStep,timeoutMs,worker} from "./config.mjs";
+import {samples,maxStep,timeoutMs,worker,amsDisplayMinutes} from "./config.mjs";
+import {amsDays,amsNumber,amsLocal,amsView} from "./ams.mjs";
 import {plan,clock,local,blockReason,deadlineMessage,terminalLabel,checkpoint,waitDescription,daysUTC,flightsFor} from "./model.mjs";
 
 const $=key=>document.getElementById(key);
@@ -182,3 +183,105 @@ $("lookup").onclick=async()=>{
   ]);
   $("lookup").disabled=$("day").disabled=false;
 };
+
+const amsMessages={
+  missing:"Schiphol lookup is not configured.",
+  rejected:"Schiphol rejected the API credentials.",
+  quota:"Schiphol quota reached. Try again later.",
+  limited:"Lookup limit reached. Try again later.",
+  denied:"Use the flight lookup on CoolCode.ca.",
+  bad_request:"Check the flight number and scheduled Amsterdam date.",
+  invalid:"Schiphol returned inconsistent flight details.",
+  expired:"This result has expired. Check the flight again."
+};
+let pending,expires=0,expiryTimer;
+function resetAms(message=""){
+  pending?.abort();
+  pending=undefined;
+  clearTimeout(expiryTimer);
+  expires=0;
+  $("amsStatus").textContent=message;
+  $("amsStatus").className="";
+  $("amsCheck").disabled=false;
+  $("amsResults").replaceChildren();
+}
+function refreshAms(){
+  if(expires&&Date.now()>=expires)resetAms(amsMessages.expired);
+  const days=amsDays(Date.now());
+  const select=$("amsDay");
+  if(select.options[1]?.value===days[1])return;
+  const previous=select.value;
+  if(previous&&!days.includes(previous))resetAms("The date range changed. Confirm the new date before checking.");
+  select.replaceChildren();
+  const selected=days.includes(previous)?previous:days[1];
+  days.forEach((day,i)=>select.add(new Option(day+(i===1?" · today":""),day,false,day===selected)));
+}
+function amsCard({flight,title,status,times,note,updated,highlight}){
+  const card=node("article"),heading=node("h3"),list=node("dl");
+  heading.append(node("b",flight),title);
+  const state=node("p");
+  state.append(node("strong",status));
+  if(highlight)state.className="fail";
+  for(const [label,time] of times){
+    const entry=node("div");
+    entry.append(node("dt",label),node("dd",time));
+    list.append(entry);
+  }
+  card.append(heading,state,list,node("p",note));
+  if(updated){
+    const sourceTime=node("p","Flight record updated "+updated);
+    sourceTime.className="note";
+    card.append(sourceTime);
+  }
+  return card;
+}
+$("amsForm").oninput=()=>resetAms();
+$("amsForm").onsubmit=async event=>{
+  event.preventDefault();
+  resetAms();
+  const date=$("amsDay").value,flight=amsNumber($("amsFlight").value);
+  refreshAms();
+  if(date!==$("amsDay").value)return;
+  if(!flight){
+    $("amsStatus").className="fail";
+    $("amsStatus").textContent="Use the two-character airline code and flight number, for example KL 1001.";
+    $("amsFlight").focus();
+    return;
+  }
+  const controller=pending=new AbortController();
+  const timer=setTimeout(()=>controller.abort(),timeoutMs);
+  $("amsCheck").disabled=true;
+  $("amsStatus").textContent="Checking Schiphol…";
+  try{
+    const query=new URLSearchParams({flight,date});
+    const response=await fetch(worker+"/schiphol?"+query,{
+      signal:controller.signal,credentials:"omit",referrerPolicy:"no-referrer",cache:"no-store"
+    });
+    const body=await response.json();
+    if(pending!==controller)return;
+    if(!response.ok)throw new Error(body?.error?.code||"upstream");
+    if(!Array.isArray(body.results)||body.results.length>4)throw new Error("invalid");
+    const checked=amsLocal(body.fetchedAt);
+    const age=Date.now()-Date.parse(body.fetchedAt);
+    const lifetime=amsDisplayMinutes*60000-Math.max(0,age);
+    if(lifetime<=0||age < -60000)throw new Error("expired");
+    const cards=body.results.map(row=>amsCard(amsView(row,{flight,date})));
+    $("amsResults").replaceChildren(...cards);
+    $("amsStatus").textContent=(cards.length?
+      "Schiphol · Checked "+checked+(body.truncated?" · Partial list. Check the airport links for more.":""):
+      "No match for "+flight+" on "+date+". Check the operating airline’s flight number and scheduled date.");
+    expires=Date.now()+lifetime;
+    expiryTimer=setTimeout(refreshAms,lifetime);
+  }catch(error){
+    if(pending!==controller)return;
+    $("amsStatus").className="fail";
+    $("amsStatus").textContent=(Object.hasOwn(amsMessages,error.message)?amsMessages[error.message]:
+      "Schiphol lookup unavailable.")+" See the official airport links below.";
+  }finally{
+    clearTimeout(timer);
+    if(pending===controller){pending=undefined;$("amsCheck").disabled=false}
+  }
+};
+refreshAms();
+document.addEventListener("visibilitychange",refreshAms);
+window.addEventListener("pagehide",()=>{resetAms();$("amsFlight").value=""});
