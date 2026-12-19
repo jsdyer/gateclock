@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {samples} from "../web/config.mjs";
-import {plan,clock,waitDescription,local,daysUTC,flightsFor,gateTarget} from "../web/model.mjs";
+import {plan,clock,waitDescription,local,daysUTC,flightsFor,gateTarget,blockReason,deadlineMessage,terminalLabel,checkpoint} from "../web/model.mjs";
 
 test("the reserve is separate from the physical journey",()=>{
   const p=plan(samples[0]);
@@ -54,4 +54,27 @@ test("local search handles unlisted flights and removes invalid schedules",()=>{
   const rows=[row,{...row,departure:null}];
   for(const q of ["xy002","OsL",""])assert.deepEqual(flightsFor(rows,q),[row]);
   assert.equal(flightsFor(rows,"London").length,0);
+});
+test("only future open flights can give a gate deadline",()=>{
+  const row={departure:"2026-12-19T09:20:00Z",status:"Estimated 10:35"};
+  const now=Date.parse(row.departure)-20*60000;
+  for(const status of ["Deleted","Cancelled","Canceled","Departed","Gate closed","Airborne","BOARDING CLOSED"]){
+    assert.ok(blockReason({...row,status},now));
+    assert.equal(deadlineMessage({...row,status},15,now),"");
+  }
+  assert.ok(blockReason(row,Date.parse(row.departure)));
+  assert.ok(blockReason({...row,departure:null},now));
+  assert.equal(blockReason(row,now),"");
+  assert.match(deadlineMessage(row,15,now),/2026-12-19 10:05/);
+  assert.match(deadlineMessage(row,20,now),/has passed/);
+  assert.match(deadlineMessage(row,25,now),/has passed/);
+  assert.equal(deadlineMessage(row,"",now),"");
+});
+test("show each terminal and fast track cue only once",()=>{
+  assert.equal(terminalLabel("T5"),"Terminal 5");
+  assert.equal(terminalLabel("Terminal 4"),"Terminal 4");
+  assert.equal(terminalLabel("2"),"Terminal 2");
+  assert.equal(checkpoint({name:"Security Terminal 5F FastTrack",terminal:"T5",fastTrack:true}),"Security Terminal 5F FastTrack");
+  assert.equal(checkpoint({name:"North",terminal:"T4",fastTrack:true}),"North · Terminal 4 · Fast track");
+  assert.equal(checkpoint({name:"T2 west",terminal:"T2"}),"T2 west");
 });

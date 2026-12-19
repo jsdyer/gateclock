@@ -37,10 +37,34 @@ export function local(value){
   const parts=Object.fromEntries(formatter.formatToParts(ms).map(p=>[p.type,p.value]));
   return parts.year+"-"+parts.month+"-"+parts.day+" "+parts.hour+":"+parts.minute;
 }
-export function gateTarget(scheduled,before){
+function deadline(scheduled,before){
   const when=epoch(scheduled);
   if(!Number.isFinite(when))throw new Error("Scheduled departure unavailable.");
-  return local(new Date(when-duration(before)*minute).toISOString());
+  return when-duration(before)*minute;
+}
+export function gateTarget(scheduled,before){
+  return local(new Date(deadline(scheduled,before)).toISOString());
+}
+export function blockReason(entry,now){
+  if(/cancel|delet|departed|airborne|took off|gate closed|boarding closed/i.test(entry.status||""))
+    return "No gate calculation for this flight status.";
+  if(!(epoch(entry.departure)>now))return "The scheduled departure time has passed.";
+  return "";
+}
+export function deadlineMessage(entry,before,now){
+  if(blockReason(entry,now)||before==="")return "";
+  if(deadline(entry.departure,before)<=now)return "The gate deadline based on the schedule has passed. Check with your airline.";
+  return "Gate deadline based on the schedule · "+gateTarget(entry.departure,before)+
+    " Stockholm. Enter that local time above and check the day.";
+}
+export function terminalLabel(value){
+  return value ? "Terminal "+String(value).replace(/^(?:terminal\s*|t)(?=\d)/i,"") : "";
+}
+export function checkpoint(row){
+  const label=terminalLabel(row.terminal);
+  const digits=label.match(/^Terminal (\d+)$/)?.[1];
+  const alreadyNamed=digits && new RegExp("\\b(?:terminal\\s*|t)"+digits+"(?!\\d)","i").test(row.name);
+  return [row.name,!alreadyNamed && label,row.fastTrack && !/fast\s*track/i.test(row.name) && "Fast track"].filter(Boolean).join(" · ");
 }
 export function waitDescription(row,now){
   const age=now-epoch(row.asOf);

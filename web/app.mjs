@@ -1,5 +1,5 @@
 import {samples,maxStep,timeoutMs,worker} from "./config.mjs";
-import {plan,clock,local,gateTarget,waitDescription,daysUTC,flightsFor} from "./model.mjs";
+import {plan,clock,local,blockReason,deadlineMessage,terminalLabel,checkpoint,waitDescription,daysUTC,flightsFor} from "./model.mjs";
 
 const $=key=>document.getElementById(key);
 function node(tag,text){
@@ -78,23 +78,27 @@ document.querySelector("[data-sample]").click();
 let departures=[],waits=[],filtered=[];
 function showFlight(){
   const entry=filtered[$("selected").value];
-  $("target").hidden=!entry || /cancel|departed/i.test(entry.status||"");
-  $("computed").textContent="";
-  if(!entry){$("flight").textContent="No matching departures.";return}
-  $("flight").textContent=[entry.flight,entry.destination,"Scheduled "+local(entry.departure),
-    local(entry.projected) && "Estimated "+local(entry.projected),entry.terminal && "Terminal "+entry.terminal,
-    entry.gate && "Gate "+entry.gate,entry.status].filter(Boolean).join(" · ");
-  if($("before").value && !$("target").hidden){
-    try{
-      $("computed").textContent="Gate deadline based on the schedule: "+gateTarget(entry.departure,$("before").value)+
-        " Stockholm. Enter that local time above and check the day.";
-    }catch(e){$("computed").textContent=e.message}
+  const now=Date.now();
+  const reason=entry && blockReason(entry,now);
+  $("target").hidden=!entry || !!reason;
+  const text=entry ? [entry.flight,entry.destination,"Scheduled "+local(entry.departure),
+    local(entry.projected) && "Estimated "+local(entry.projected),terminalLabel(entry.terminal),
+    entry.gate && "Gate "+entry.gate,entry.status,reason].filter(Boolean).join(" · ") : "No matching departures.";
+  if($("flight").textContent!==text)$("flight").textContent=text;
+  let message="";
+  if(!$("target").hidden){
+    try{message=deadlineMessage(entry,$("before").value,now)}
+    catch(e){message=e.message}
   }
+  if($("computed").textContent!==message)$("computed").textContent=message;
 }
 function filter(){
   filtered=flightsFor(departures,$("term").value);
   $("selected").replaceChildren();
-  filtered.forEach((row,i)=>$("selected").add(new Option([local(row.departure),row.flight,row.destination].filter(Boolean).join(" · "),i)));
+  filtered.forEach((row,i)=>$("selected").add(new Option([local(row.departure),row.flight,row.destination,row.status].filter(Boolean).join(" · "),i)));
+  const now=Date.now(), upcoming=filtered.findIndex(row=>!blockReason(row,now));
+  // Keep the chronological list searchable even when the entire day is over.
+  $("selected").selectedIndex=upcoming>=0 ? upcoming : filtered.length-1;
   $("selected").disabled=!filtered.length;
   $("before").value="";
   showFlight();
@@ -103,7 +107,7 @@ function drawWaits(){
   $("queues").replaceChildren();
   for(const row of waits){
     const li=node("li");
-    li.append(node("b",[row.name,row.terminal && "Terminal "+row.terminal,row.fastTrack && "Fast track"].filter(Boolean).join(" · ")),
+    li.append(node("b",checkpoint(row)),
       node("strong",waitDescription(row,Date.now())),node("small",local(row.asOf)+" Stockholm"));
     $("queues").append(li);
   }
@@ -114,8 +118,13 @@ $("term").oninput=filter;
 $("selected").onchange=()=>{$("before").value="";showFlight()};
 for(const [index,day] of daysUTC(Date.now()).entries())$("day").add(new Option(day+(index===1?" · today":""),day,false,index===1));
 $("day").onchange=()=>{$("board").hidden=true;waits=[]};
-setInterval(()=>{if(waits.length)drawWaits()},15000);
-document.addEventListener("visibilitychange",()=>{if(!document.hidden && waits.length)drawWaits()});
+function refreshTimes(){
+  if($("board").hidden || document.hidden)return;
+  if(waits.length)drawWaits();
+  if(filtered.length)showFlight();
+}
+setInterval(refreshTimes,15000);
+document.addEventListener("visibilitychange",refreshTimes);
 const messages={
   missing:"Connection pending. The Swedavia key is missing.",
   rejected:"Swedavia rejected the API credentials.",
@@ -137,7 +146,7 @@ async function load(path,status,draw){
     if(!response.ok)throw new Error(body?.error?.code||"upstream");
     if(!Array.isArray(body.results)||!body.results.length||!local(body.fetchedAt))throw new Error("invalid");
     const detail=draw(body.results);
-    $(status).textContent=detail+" · Retrieved "+local(body.fetchedAt)+" Stockholm"+(body.truncated?" · Partial list":"");
+    $(status).textContent=detail+" · Retrieved "+local(body.fetchedAt)+" Stockholm"+(body.truncated?" · Partial list. Check official departures for missing flights.":"");
   }catch(err){
     $(status).className="fail";
     $(status).textContent=(path==="airports"?"Airport information: ":"")+
@@ -162,7 +171,7 @@ $("lookup").onclick=async()=>{
       if(!departures.length)throw new Error("invalid");
       filter();
       $("find").hidden=false;
-      return departures.length+" departures";
+      return departures.length+" departure records";
     }),
     load("wait","queueStatus",rows=>{
       if(!rows.every(x=>x.name && local(x.asOf)))throw new Error("invalid");
