@@ -36,8 +36,11 @@ function airportLinks(a){
     $('weather').href='/flightweather/?airport='+a.icao+'#workspace';
     say('weather','See '+a.icao+' reports in Flight Weather →');
   }
-  const traffic={YHZ:'halifax',YVR:'vancouver',YYZ:'toronto-pearson',YUL:'montreal-trudeau'}[a.code];
-  $('traffic').href='/terminalpulse/results/'+(traffic?traffic+'-airport-passenger-traffic':'screened-passenger-rankings')+'/';
+  const traffic={
+    YHZ:'halifax-airport',YVR:'vancouver-airport',YYZ:'toronto-pearson',YUL:'montreal-trudeau',
+    YYC:'calgary-airport',YEG:'edmonton-airport',YOW:'ottawa-airport',YWG:'winnipeg-airport'
+  }[a.code];
+  $('traffic').href='/terminalpulse/results/'+(traffic?traffic+'-passenger-traffic':'screened-passenger-rankings')+'/';
   say('traffic',traffic?'Explore '+a.code+' traffic in Terminal Pulse →':'Compare screening volumes in Terminal Pulse →');
 }
 function load(code){

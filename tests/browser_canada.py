@@ -49,7 +49,13 @@ def check_canada(page, base, width):
     page.locator('[data-delay="30"]').click()
     expect(page.locator('#extra')).to_contain_text('55 min in line')
     assert page.locator('#weather').get_attribute('href')=='/flightweather/?airport=CYYZ#workspace'
+    assert page.locator('#traffic').get_attribute('href')=='/terminalpulse/results/toronto-pearson-passenger-traffic/'
+    page.select_option('#airport','YUL')
+    assert page.locator('#traffic').get_attribute('href')=='/terminalpulse/results/montreal-trudeau-passenger-traffic/'
+    page.select_option('#airport','YOW')
+    assert page.locator('#traffic').get_attribute('href')=='/terminalpulse/results/ottawa-airport-passenger-traffic/'
     page.select_option('#airport','YHM')
+    assert page.locator('#traffic').get_attribute('href')=='/terminalpulse/results/screened-passenger-rankings/'
     expect(page.locator('#weather')).to_be_hidden()
     page.locator('[data-code=YVR]').click()
     assert page.locator('#zone').inner_text()=='UTC−07:00'
