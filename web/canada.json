@@ -1,0 +1,245 @@
+{
+  "dateChecked": "2026-12-21",
+  "refreshMinutes": 2,
+  "expiryMinutes": 15,
+  "airports": [
+    {
+      "code": "YXX",
+      "city": "Abbotsford",
+      "zone": "America/Vancouver",
+      "board": "abbotsford-international-airport",
+      "icao": "CYXX",
+      "checkpoints": [
+        "PBS"
+      ]
+    },
+    {
+      "code": "YYC",
+      "city": "Calgary",
+      "zone": "America/Edmonton",
+      "board": "calgary-international-airport",
+      "icao": "CYYC",
+      "checkpoints": [
+        "PBS Domestic",
+        "PBS International",
+        "PBS Transborder"
+      ]
+    },
+    {
+      "code": "YEG",
+      "city": "Edmonton",
+      "zone": "America/Edmonton",
+      "board": "edmonton-international-airport",
+      "icao": "CYEG",
+      "checkpoints": [
+        "Domestic/International",
+        "Transborder"
+      ]
+    },
+    {
+      "code": "YHZ",
+      "city": "Halifax",
+      "zone": "America/Halifax",
+      "board": "halifax-stanfield-international-airport",
+      "icao": "CYHZ",
+      "checkpoints": [
+        "Domestic/International",
+        "Transborder"
+      ]
+    },
+    {
+      "code": "YHM",
+      "city": "Hamilton",
+      "zone": "America/Toronto",
+      "board": "john-c-munro-hamilton-international-airport",
+      "icao": null,
+      "checkpoints": [
+        "PBS"
+      ]
+    },
+    {
+      "code": "YLW",
+      "city": "Kelowna",
+      "zone": "America/Vancouver",
+      "board": "kelowna-international-airport",
+      "icao": "CYLW",
+      "checkpoints": [
+        "PBS"
+      ]
+    },
+    {
+      "code": "YUL",
+      "city": "Montréal",
+      "zone": "America/Toronto",
+      "board": "montreal-trudeau-international-airport",
+      "icao": "CYUL",
+      "checkpoints": [
+        "Domestic/International",
+        "Transborder"
+      ]
+    },
+    {
+      "code": "YOW",
+      "city": "Ottawa",
+      "zone": "America/Toronto",
+      "board": "ottawa-international-airport",
+      "icao": "CYOW",
+      "checkpoints": [
+        "Canada/International",
+        "Transborder"
+      ]
+    },
+    {
+      "code": "YQB",
+      "city": "Québec",
+      "zone": "America/Toronto",
+      "board": "quebec-city-jean-lesage-international-airport",
+      "icao": "CYQB",
+      "checkpoints": [
+        "PBS"
+      ]
+    },
+    {
+      "code": "YQR",
+      "city": "Regina",
+      "zone": "America/Regina",
+      "board": "regina-international-airport",
+      "icao": "CYQR",
+      "checkpoints": [
+        "PBS"
+      ]
+    },
+    {
+      "code": "YXE",
+      "city": "Saskatoon",
+      "zone": "America/Regina",
+      "board": "saskatoon-international-airport",
+      "icao": "CYXE",
+      "checkpoints": [
+        "PBS"
+      ]
+    },
+    {
+      "code": "YYT",
+      "city": "St. John's",
+      "zone": "America/St_Johns",
+      "board": "st-john-s-international-airport",
+      "icao": "CYYT",
+      "checkpoints": [
+        "PBS"
+      ]
+    },
+    {
+      "code": "YTZ",
+      "city": "Toronto · Billy Bishop",
+      "zone": "America/Toronto",
+      "board": "billy-bishop-toronto-city-airport",
+      "icao": "CYTZ",
+      "checkpoints": [
+        "Domestic A",
+        "Transborder B"
+      ]
+    },
+    {
+      "code": "YYZ",
+      "city": "Toronto · Pearson",
+      "zone": "America/Toronto",
+      "board": "toronto-pearson-international-airport",
+      "icao": "CYYZ",
+      "checkpoints": [
+        "T1 - International",
+        "T1 - Level 2 Domestic",
+        "T1 - Level 3 Domestic",
+        "T1 - Transborder",
+        "T3 - Domestic",
+        "T3 - International",
+        "T3 - Transborder"
+      ]
+    },
+    {
+      "code": "YVR",
+      "city": "Vancouver",
+      "zone": "America/Vancouver",
+      "board": "vancouver-international-airport",
+      "icao": "CYVR",
+      "checkpoints": [
+        "ABC - Canada",
+        "D - International",
+        "E - United States",
+        "ITCPF",
+        "Security Point 3 – Canada"
+      ]
+    },
+    {
+      "code": "YYJ",
+      "city": "Victoria",
+      "zone": "America/Vancouver",
+      "board": "victoria-international-airport",
+      "icao": "CYYJ",
+      "checkpoints": [
+        "PBS"
+      ]
+    },
+    {
+      "code": "YWG",
+      "city": "Winnipeg",
+      "zone": "America/Winnipeg",
+      "board": "winnipeg-james-armstrong-richardson-international-airport",
+      "icao": "CYWG",
+      "checkpoints": [
+        "Domestic/International",
+        "Transborder"
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "code": "YHZ",
+      "name": "Halifax · Checked bag",
+      "checkpoint": "Domestic/International",
+      "arrival": "08:15",
+      "flight": "10:00",
+      "previous": false,
+      "lead": 20,
+      "bag": 20,
+      "cutoff": 60,
+      "wait": "15–20 min",
+      "screen": 10,
+      "customs": 0,
+      "walk": 15,
+      "reserve": 15
+    },
+    {
+      "code": "YYZ",
+      "name": "Pearson · U.S.",
+      "checkpoint": "T1 - Transborder",
+      "arrival": "12:10",
+      "flight": "14:30",
+      "previous": false,
+      "lead": 25,
+      "bag": 15,
+      "cutoff": 75,
+      "wait": "20–25 min",
+      "screen": 10,
+      "customs": 35,
+      "walk": 20,
+      "reserve": 20
+    },
+    {
+      "code": "YVR",
+      "name": "Vancouver · Midnight",
+      "checkpoint": "D - International",
+      "arrival": "23:00",
+      "flight": "00:45",
+      "previous": true,
+      "lead": 20,
+      "bag": 0,
+      "cutoff": "",
+      "wait": "10–15 min",
+      "screen": 10,
+      "customs": 0,
+      "walk": 25,
+      "reserve": 20
+    }
+  ]
+}

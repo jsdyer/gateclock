@@ -23,6 +23,29 @@ class BuildTests(unittest.TestCase):
         tool.update(changes)
         (self.root / "tool.json").write_text(json.dumps(tool))
 
+    def test_canadian_directory_extends_without_hardcoded_counts(self):
+        shutil.copytree(ROOT / "common-pages", self.root / "common-pages")
+        source = self.root / "web/canada.json"
+        data = json.loads(source.read_text())
+        airports = data["airports"]
+        airports.append(dict(airports[0], code="ZZZ", city="New & More", board="test-airport",
+                             icao=None, checkpoints=["One", "Two"]))
+        source.write_text(json.dumps(data))
+        build(self.root)
+        page = (self.root / "dist/canada/index.html").read_text()
+        count = sum(len(a["checkpoints"]) for a in airports)
+        self.assertIn(f'{len(airports)} airports · {count} checkpoint listings', page)
+        self.assertIn('https://www.catsa-acsta.gc.ca/en/airport/test-airport"', page)
+        self.assertIn('ZZZ · New &amp; More</a>', page)
+        self.assertIn('rel="canonical" href="https://coolcode.ca/gateclock/canada/"', page)
+        self.assertIn('href="../canada.css"', page)
+        self.assertIn('"applicationCategory": "TravelApplication"', page)
+        self.assertEqual(page.count("data-coolcode-commitments"), 1)
+        airports[-1]["code"] = airports[0]["code"]
+        source.write_text(json.dumps(data))
+        with self.assertRaisesRegex(ValueError, "directory entry"):
+            build(self.root)
+
     def test_build_is_scoped_to_web_and_escapes_metadata(self):
         (self.root / "private.txt").write_text("must not publish")
         self.edit(title='<img src=x onerror="bad()">')

@@ -250,3 +250,8 @@ input,select{border-radius:.27rem}
   #stress{padding:.55rem .72rem}
   .times:has(.rollover) strong{font-size:5vw}
 }
+.ca-link{display:inline-block;margin:.65rem 0 .5rem;padding:.55rem .88rem;border-radius:.4rem;background:var(--yellow);color:#082532;font-weight:750;line-height:1.35;text-decoration:none;font-size:.98rem}
+.ca-link:hover{color:#102331;background:#fff4cc;text-decoration:underline}
+nav[aria-label="Common uses"]{margin-top:1rem;padding:1rem;background:white;border-radius:.5rem}
+@media(max-width:500px){.ca-link{font-size:.9rem}}
+@media print{.ca-link,nav[aria-label="Common uses"]{display:none}}

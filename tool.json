@@ -1,7 +1,7 @@
 {
   "id": "gateclock",
   "title": "Gate Clock",
-  "description": "Estimate when you’ll reach the gate. Check Stockholm Arlanda security queues or look up a Schiphol arrival or departure by flight number.",
+  "description": "Compare a Canadian airport security wait with your gate deadline. Check Stockholm Arlanda queues and departures or look up a Schiphol flight.",
   "category": "places",
   "tags": [
     "airport",
@@ -17,7 +17,19 @@
     "Amsterdam",
     "Schiphol",
     "AMS",
-    "airport pickup"
+    "airport pickup",
+    "Canada",
+    "CATSA",
+    "ACSTA",
+    "airport wait times",
+    "Toronto Pearson",
+    "YYZ",
+    "Halifax",
+    "YHZ",
+    "Vancouver",
+    "YVR",
+    "U.S. preclearance",
+    "bag drop"
   ],
   "icon": "plane",
   "url": "/gateclock/",
@@ -26,6 +38,6 @@
   "access": "browser",
   "data_info": {
     "mode": "mixed",
-    "detail": "Manual estimates with optional Swedavia departures and queues at Arlanda and personal flight lookups at Amsterdam Schiphol."
+    "detail": "Manually entered airport timing and CATSA waits, with optional Arlanda departures and queues and Schiphol flight lookups."
   }
 }

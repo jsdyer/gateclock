@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="{{DESCRIPTION}}">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0b2637">
+<meta property="og:image" content="https://coolcode.ca/gateclock/terminal.png">
+<meta property="og:image:alt" content="Gate Clock Canadian airport planner, looking out across the runway at dusk.">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<title>{{TITLE}} · Gate Clock</title>
+<link rel="icon" href="../icon.svg">
+<link rel="stylesheet" href="../canada.css">
+<script type="application/json" id="config"><!-- airport-config --></script>
+<script type="module" src="../canada.mjs"></script>
+{{VISIT_COUNTER}}
+</head>
+<body data-tool-id="{{TOOL_ID}}">
+<a class="skip" href="#airport">Skip to airport</a>
+<header><a href="../">← Gate Clock</a><a href="#sources">CATSA links</a><a href="#method">Method</a></header>
+<main>
+<div class="windows">
+  <div>
+    <span class="eyebrow">Gate Clock &nbsp; / &nbsp; Canada</span>
+    <h1>From the line<br>to your gate</h1>
+    <p>See how much of your airport time is left after the security queue, screening, bags and the walk.</p>
+    {{COMMITMENTS}}
+  </div>
+  <div class="board">
+    <div><span id="code">CA</span> <span id="zone">Airport time</span></div>
+    <strong id="now">--:--</strong><small id="here">Local clock</small>
+  </div>
+</div>
+<noscript>Turn on JavaScript for calculations. You can still use the official wait boards and worked example below.</noscript>
+<div id="workspace" hidden>
+  <div class="examples" id="examples"><strong>Try a sample</strong></div>
+  <div class="layout">
+    <form id="form" autocomplete="off">
+      <a href="#result" id="quick">See estimate ↓</a>
+      <section>
+        <h2><b>1</b> Find your security line</h2>
+        <label>Canadian airport<select id="airport"></select></label>
+        <label>Checkpoint on the CATSA board<select id="checkpoint"></select></label>
+        <div class="source">
+          <a target="_blank" rel="noreferrer" id="source">Open CATSA wait times ↗</a>
+          <p id="prompt"></p>
+        </div>
+        <label>Wait in minutes or a range
+          <input type="text" id="wait" maxlength="95" spellcheck="false" placeholder="e.g. 15–20 or 12" aria-describedby="wait-help">
+        </label>
+        <p class="hint" id="wait-help">Examples are fictional. Type an estimate or paste one matching row. “Not available” means the wait is unknown.</p>
+        <div class="stamp">
+          <button type="button" id="mark">I checked just now</button>
+          <button type="button" id="clear" hidden>Use as estimate</button>
+        </div>
+        <p id="age" role="status"></p>
+        <a class="jump" href="#result">See the gate estimate ↓</a>
+      </section>
+      <section>
+        <h2><b>2</b> Set your flight times</h2>
+        <p class="hint" id="local"></p>
+        <label>Departure date<input type="date" id="date" min="2000-01-01" max="2099-12-31" required></label>
+        <div class="pair">
+          <label>Terminal arrival<input type="time" id="arrival" required></label>
+          <label>Scheduled flight<input type="time" id="flight" required></label>
+        </div>
+        <label class="check"><input type="checkbox" id="previous"> Arrive the day before the flight</label>
+        <h3>Airline deadlines</h3>
+        <p class="hint">Enter the minutes required before departure. Confirm with your airline. A flight delay may leave the cutoffs unchanged.</p>
+        <div class="pair">
+          <label>At the gate<input type="number" id="lead" min="0" inputmode="numeric" required></label>
+          <label>Bag drop (optional)<input type="number" id="cutoff" min="0" inputmode="numeric" placeholder="No check"></label>
+        </div>
+      </section>
+      <section>
+        <h2><b>3</b> Allow for each step</h2>
+        <p class="hint">Enter minutes. CATSA’s wait ends before your individual screening starts. Use zero for any step you skip.</p>
+        <div class="pair">
+          <label>Check-in and bags<input type="number" id="bag" min="0" inputmode="numeric" required></label>
+          <label>Screening itself<input type="number" id="screen" min="0" inputmode="numeric" required></label>
+          <label>U.S. preclearance or other checks<input type="number" id="customs" min="0" inputmode="numeric" required></label>
+          <label>Walk and transfers<input type="number" id="walk" min="0" inputmode="numeric" required></label>
+        </div>
+        <p class="hint" id="customs-note"></p>
+        <label>Extra time to keep in reserve<input type="number" id="reserve" min="0" inputmode="numeric" required></label>
+        <button type="submit" class="primary">See my gate estimate ↓</button>
+        <p class="hint">No account or booking details needed. Edits stay in this tab. Check the figures again before travelling.</p>
+      </section>
+    </form>
+    <div class="reading" id="result" tabindex="-1">
+      <div class="ticket">
+        <div class="band"><span id="route"></span><span id="mode"></span></div>
+        <p id="error" role="alert" hidden></p>
+        <div id="estimate">
+          <div class="gate">
+            <small>Estimated gate arrival</small>
+            <strong id="gate"></strong>
+            <div class="pair">
+              <div>At gate by <b id="deadline"></b></div>
+              <div>Flight <b id="scheduled"></b></div>
+            </div>
+          </div>
+          <div class="total">
+            <h2 id="verdict" role="status"></h2>
+            <p id="gap"></p>
+            <p id="limit"></p>
+            <p id="bags"></p>
+            <p id="warning" hidden></p>
+          </div>
+        </div>
+        <div class="stub"><a href="#airport">Edit wait ↑</a><a href="#date">Flight times</a><a href="#bag">Other steps</a></div>
+      </div>
+      <div id="more">
+        <section class="journey">
+          <h2>Follow the longer wait</h2>
+          <p class="hint" id="summary"></p>
+          <ol id="steps"></ol>
+          <h3>What if the line grows?</h3>
+          <div class="delays" role="group" aria-label="Additional queue time">
+            <button data-delay="10">+10 min</button><button data-delay="15" aria-pressed="true">+15 min</button><button data-delay="30">+30 min</button>
+          </div>
+          <p id="extra" role="status"></p>
+        </section>
+        <div class="actions"><button id="print">Print this plan</button><a id="bookmark">Link to airport</a></div>
+        <p class="hint">The link opens a sample at this airport. Your times stay private.</p>
+      </div>
+      <section class="related">
+        <h2>At this airport</h2>
+        <a id="weather"></a>
+        <a id="traffic"></a>
+        <p class="hint">Only the airport is passed along. Passenger counts describe earlier periods and cannot predict today’s line.</p>
+      </section>
+    </div>
+  </div>
+</div>
+<section id="method">
+  <h2>How the timing works</h2>
+  <p>In the Halifax example, start at 08:15 and spend 20 minutes on bags, 15–20 in line, 10 in screening and 15 walking. You reach the gate at 09:15–09:20. A 10:00 flight with a 20-minute lead requires you there by 09:40. Even the longer wait leaves 5 minutes beyond a 15-minute reserve.</p>
+  <p>These are fictional times. Your queue budget is the interval from terminal arrival until the gate deadline, less every other step and your reserve. The separate bag check compares completion of check-in and bags with the cutoff you entered. Confirm all deadlines, arrival recommendations and checkpoint opening hours with your airline and airport. An estimate cannot guarantee boarding.</p>
+  <p>Every clock uses the airport’s local time. A −1d means the day before departure. The calculation uses elapsed minutes across midnight and seasonal clock changes. Resolve any ambiguous local departure or arrival time with your airline.</p>
+</section>
+<section id="sources">
+  <h2>Official security wait boards</h2>
+  <p>The <a href="https://www.catsa-acsta.gc.ca/en/current-wait-times">Canadian Air Transport Security Authority</a> updates its page every two minutes. It measures the queue up to individual screening. Conditions change throughout the day. A reading taken now cannot predict a future wait.</p>
+  <p>Gate Clock only links to the boards. Enter or paste the reading yourself. Your optional timestamp records when you said you checked it. Open the board again to see changes.</p>
+  <details><summary><!-- airports --> airports · <!-- checkpoints --> checkpoint listings · checked <!-- checked --></summary>
+  <ul><!-- official-links --></ul></details>
+  <p class="hint"><a href="https://news.gov.bc.ca/releases/2026AG0013-000209">British Columbia’s clock change</a> is reflected in the local times for Abbotsford, Kelowna, Vancouver and Victoria.</p>
+</section>
+</main>
+<footer><a href="https://coolcode.ca/">CoolCode.ca</a> <a href="{{SOURCE_URL}}">Code and data</a> {{ISSUE_LINK}} <span>By Jeffrey Dyer</span></footer>
+</body></html>

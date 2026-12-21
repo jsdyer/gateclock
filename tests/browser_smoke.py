@@ -1,5 +1,6 @@
 """Check offline first render, calculator and the Worker contract."""
 from functools import partial
+from browser_canada import check_canada
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from datetime import datetime,timedelta,timezone
@@ -164,6 +165,7 @@ def check(page,base,width):
         expect(page.locator('#amsResults')).to_be_empty()
     assert len(seen)==11
     assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+    check_canada(page,base,width)
     assert not errors,errors
 
 def main():

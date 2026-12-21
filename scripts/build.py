@@ -8,6 +8,7 @@ import shutil
 import tempfile
 from urllib.parse import urlsplit
 
+from canada_page import render_directory
 from navigation import finish_navigation
 from search_metadata import add_search_metadata
 
@@ -126,7 +127,11 @@ def build(root=ROOT):
                 raise ValueError("Common-use HTML must not be a symlink")
             preset = dict(tool, title=entry["title"], description=entry["description"],
                           url=f'{tool["url"]}{entry["slug"]}/')
-            body = render_page(definition.read_text(encoding="utf-8"), preset, "../")
+            template = definition.read_text(encoding="utf-8")
+            if '<!-- airport-config -->' in template:
+                config = json.loads((web / 'canada.json').read_text(encoding='utf-8'))
+                template = render_directory(template, config)
+            body = render_page(template, preset, "../")
             (directory / "index.html").write_text(body, encoding="utf-8")
         if is_coolcode(tool):
             finish_navigation(stage)
