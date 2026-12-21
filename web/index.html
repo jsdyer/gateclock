@@ -14,11 +14,15 @@
 <body data-tool-id="{{TOOL_ID}}">
 <a class="skip" href="#main">Skip to calculator</a>
 <div class="wrap">
-<header><a href="https://coolcode.ca/">← CoolCode.ca</a><nav><a href="#arlanda">Arlanda board</a><a href="#schiphol">Schiphol flight</a><a href="{{SOURCE_URL}}">Source code</a></nav></header>
+<header><a href="https://coolcode.ca/">← CoolCode.ca</a><nav><a href="#arlanda">Arlanda<span> board</span></a><a href="#schiphol">Schiphol<span> flight</span></a><a href="{{SOURCE_URL}}">Source code</a></nav></header>
 <main id="main">
+<div class="concourse">
+<div class="sign">
 <div class="brand"><h1>{{TITLE}}</h1></div>
-<p class="intro">How much time will you have at the gate if the security line gets longer?</p>
+<p class="intro">How long can you wait in the security line?</p>
 {{COMMITMENTS}}
+</div>
+</div>
 <noscript>Enable JavaScript for the calculator and flight lookups, or use the official airport links below.</noscript>
 <div class="examples" id="examples"><strong>Try an example</strong></div>
 <div class="ticket">
@@ -31,24 +35,37 @@
 <p id="error"></p>
 </div>
 <a class="adjust" href="#controls">Adjust times ↓</a>
-<div id="details">
-<div class="strip" id="strip" aria-hidden="true"></div>
-<ol id="steps"></ol>
-<p id="limit"></p><p id="stress"></p>
-</div>
 </section>
 <section class="controls" aria-labelledby="controls">
 <h2 id="controls">Your airport times</h2>
-<div class="sticky" aria-hidden="true" id="carry"></div>
 <div class="pair">
 <label>Terminal arrival<input type="time" id="arrival" required></label>
 <label>Gate deadline<input type="time" id="deadline" required></label>
 </div>
 <label class="check"><input type="checkbox" id="next">Deadline is the next day</label>
 <p class="note">Use the time your airline requires you at the gate. Keep both times in the same time zone and UTC offset.</p>
+<div class="sticky" aria-hidden="true" id="carry"></div>
 <div class="timing"><h3>Time estimates</h3><span>Minutes</span></div>
 <div id="estimates"></div>
 <p class="note">Your inputs stay in this tab. Check baggage cut-offs, boarding times and airport guidance separately.</p>
+<a class="compare-link" href="#compare-waits">Compare security waits ↓</a>
+</section>
+<section id="details" aria-labelledby="breakdown">
+<h2 id="breakdown">Time breakdown <span id="journey"></span></h2>
+<div class="strip" id="strip" aria-hidden="true"></div>
+<ol id="steps"></ol>
+<p id="limit"></p>
+<div class="alternate" id="compare-waits">
+<h3 id="what-if">What if the queue changes?</h3>
+<div class="delays" role="group" aria-labelledby="what-if">
+<button type="button" data-delay="none" aria-pressed="false">No wait</button>
+<button type="button" data-delay="15" aria-pressed="true">+15 min</button>
+<button type="button" data-delay="30" aria-pressed="false">+30 min</button>
+<button type="button" data-delay="60" aria-pressed="false">+60 min</button>
+</div>
+<div id="stress" role="status"><strong id="trial"></strong><p id="trial-result"></p></div>
+<a href="#controls" class="return-link">Edit your times ↑</a>
+</div>
 </section>
 </div>
 <section id="arlanda">

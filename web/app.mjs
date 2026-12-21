@@ -12,6 +12,27 @@ const stages={
   bag:"Check-in & bag drop", queue:"Security queue", screening:"Screening",
   walk:"Walk & other stops", reserve:"Extra time to keep"
 };
+let currentPlan;
+function describeTiming(margin, left) {
+  const deadline=margin<0?-margin+" min late":margin===0?"At the deadline":margin+" min early";
+  return deadline+(left>=0?" · "+left+" min beyond reserve":" · "+(-left)+" min short of plan");
+}
+function compareWait(){
+  if(!currentPlan)return;
+  const value=document.querySelector('[data-delay][aria-pressed="true"]').dataset.delay;
+  const {segments,gate,margin,left}=currentPlan;
+  const queue=segments[1];
+  const difference=value==="none" ? -queue : Number(value);
+  $("trial").textContent=(queue+difference)+" min queue → gate at "+clock(gate+difference);
+  $("trial-result").textContent=describeTiming(margin-difference,left-difference);
+  $("trial-result").classList.toggle("fail",left<difference);
+}
+for (const button of document.querySelectorAll("[data-delay]")) {
+  button.onclick=()=>{
+    document.querySelectorAll("[data-delay]").forEach(item=>item.setAttribute("aria-pressed",String(item===button)));
+    compareWait();
+  };
+}
 function render(preset){
   const fields=Object.fromEntries(["arrival","deadline",...Object.keys(stages)].map(k=>[k,$(k).value]));
   fields.next=$("next").checked;
@@ -20,6 +41,8 @@ function render(preset){
   let result;
   try{result=plan(fields)}
   catch(e){
+    document.querySelector(".compare-link").hidden=true;
+    currentPlan=undefined;
     $("figures").hidden=$("details").hidden=true;
     $("carry").textContent=$("error").textContent=e.message;
     return;
@@ -29,8 +52,11 @@ function render(preset){
   $("error").textContent="";
   $("gate").textContent=clock(gate);
   $("finish").textContent=clock(end);
+  $("gate").classList.toggle("rollover", gate>=1440);
+  $("finish").classList.toggle("rollover", end>=1440);
   const timing=margin<0?-margin+" min late":margin===0?"At the deadline":margin+" min early";
-  $("result").textContent=timing+(left>=0?" · "+left+" min beyond reserve":" · "+(-left)+" min short of plan");
+  $("result").textContent=describeTiming(margin,left);
+  $("journey").textContent=(gate-start)+" min to gate";
   $("result").className=left<0?"short":"";
   $("carry").textContent="Gate "+clock(gate)+" · "+timing;
   $("steps").replaceChildren();
@@ -53,8 +79,9 @@ function render(preset){
   $("limit").textContent=maxQueue>=0?
     "A queue of up to "+maxQueue+" min fits your "+reserve+" min reserve.":
     "Even with no queue, you would need "+(-maxQueue)+" more min to keep your reserve.";
-  $("stress").textContent="If the queue takes 15 min longer, you reach the gate at "+clock(gate+15)+
-    (margin>15?", "+(margin-15)+" min early.":margin===15?", right at the deadline.":", "+(15-margin)+" min late.");
+  document.querySelector(".compare-link").hidden=false;
+  currentPlan=result;
+  compareWait();
 }
 for(const [id,name] of Object.entries(stages)){
   const label=node("label",name);

@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 240">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#0e384a"/><stop offset=".39" stop-color="#27748a"/><stop offset=".68" stop-color="#ec9780"/><stop offset=".85" stop-color="#ffbd71"/>
+    </linearGradient>
+    <linearGradient id="fade">
+      <stop stop-color="#081e2b"/><stop offset=".31" stop-color="#081e2b" stop-opacity="0"/>
+    </linearGradient>
+    <pattern id="glass" patternUnits="userSpaceOnUse" width="10" height="8">
+      <rect width="7" height="5" fill="#ffc578"/>
+      <path d="M0 0h3V5H0z" fill="#ffe4a1"/>
+    </pattern>
+    <pattern id="stripes" patternUnits="userSpaceOnUse" width="12" height="12">
+      <path d="M0 0h6v6H0zm6 6h6v6H6z" fill="#ee6244"/>
+      <path d="M6 0h6v6H6zM0 6h6v6H0z" fill="#fff2c4"/>
+    </pattern>
+    <g id="lamp"><circle r="5" opacity=".25"/><circle r="2"/></g>
+    <g id="mast" fill="#162b3c"><path d="M0 0h2v26H0zM-6 0H8v3H-6z"/><path fill="#ffed96" d="M-6 2H8v2H-6z"/></g>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h660v240H0z"/>
+  <g fill="#ffedbd">
+    <circle cx="362" cy="121" r="51"/>
+    <circle cx="160" cy="59" r="1.2"/><circle cx="213" cy="33" r="1.3"/><circle cx="367" cy="38" r="1.2"/><circle cx="573" cy="59" r="1.3"/>
+    <path d="M275 57l1 4 4 1 -4 1 -1 4 -1-4 -4-1 4-1zM434 17l1 4 4 1 -4 1 -1 4 -1-4 -4-1 4-1z"/>
+  </g>
+  <g fill="none" stroke-linecap="round">
+    <path stroke="#c9e0df" stroke-width="2" d="M188 78h80m-44 5h68m252 9h90M478 48h-39"/>
+    <path stroke="#ffae82" stroke-width="4" d="M275 124h80m-48 8h40m29-25h67m-60 7h17"/>
+    <path stroke="#ffcf9c" stroke-width="2" d="M192 102h108m124 33h37m73-13h76"/>
+  </g>
+  <!-- Distant skyline and terminal windows -->
+  <path fill="#486075" d="M0 149l81-12 45 6 82-27 37 13 27-4 33 16 37-3 26 5 34-12 29 7 42-5 40 12 47-8 38-18 62 4v88H0z"/>
+  <path fill="#24445a" d="M0 166l73-12 38 4 44-9 28 7 80-16 65 19 57-11 30-2 36 5 18-3 25 1 46-8 35 6 85-17v77H0z"/>
+  <path d="M0 168h150v-8h73v6h45v-15h8v15h31v12h15v-11h10v12h82v-15h25v4h43v-8h39v-8h52v8h87v47H0z" fill="#122f42"/>
+  <path d="M75 170h232v10H75zm351 0h220v9H426zm98-13h40v5h-40z" fill="url(#glass)"/>
+  <use href="#mast" x="241" y="145"/><use href="#mast" x="290" y="151"/><use href="#mast" x="589" y="140"/>
+  <g fill="#0b2536">
+    <path d="M492 18h2v37h-2zm-26 24h2v15h-2zm52-9h2v23h-2z"/>
+    <path d="M482 42h20v13h-20zM451 59l10-7h61l11 7v5h-82zM455 66h74l-8 20h-58zm4 22h66v6h-66zm6 7h54l-12 13h-30zm13 13h28v65h-28z"/>
+    <path d="M482 110h12v60h-12zm16 0h3v60h-3z" fill="#345364"/>
+    <path d="M476 119h32v12h-32z" fill="url(#stripes)"/>
+    <path d="M460 69h10l4 14h-9zm13 0h11l1 14h-9zm14 0h10l-1 14h-8z" fill="#fce397"/>
+    <path d="M500 69h11l-3 14h-9zm14 0h10l-5 14h-8z" fill="#88d1ce"/>
+    <path d="M454 84h76v2h-76zm0-7h2v8h-2zm74 0h2v8h-2z"/>
+    <path d="M462 88h60v2h-60z" fill="#ff9b68"/>
+    <use href="#lamp" x="493" y="18" fill="#ff6b57"/>
+  </g>
+  <!-- Threshold lights and centreline -->
+  <path fill="#081e2b" d="M0 187h660v53H0z"/>
+  <path fill="#173649" d="M330 187h64l192 53H138z"/>
+  <path fill="#24485b" d="M340 187h44l148 53H192z"/>
+  <path d="M329 187l-193 53m259-53 193 53" stroke="#7098a2" stroke-width="1.5"/>
+  <path fill="#ffe5a0" d="M361 190h2v3h-2zm-1 7h4v5h-4zm-1 12h6l1 9h-8zm-2 19h10l2 12h-14z"/>
+  <g fill="#fff3b0">
+    <use href="#lamp" x="318" y="190"/><use href="#lamp" x="406" y="190"/>
+    <use href="#lamp" x="291" y="198"/><use href="#lamp" x="433" y="198"/>
+    <use href="#lamp" x="247" y="210"/><use href="#lamp" x="477" y="210"/>
+    <use href="#lamp" x="175" y="230"/><use href="#lamp" x="549" y="230"/>
+  </g>
+  <g fill="#7aebfc"><use href="#lamp" x="229" y="194"/><use href="#lamp" x="189" y="201"/><use href="#lamp" x="495" y="194"/><use href="#lamp" x="535" y="201"/><use href="#lamp" x="610" y="215"/></g>
+  <path d="M0 0h660v240H0z" fill="url(#fade)"/>
+</svg>

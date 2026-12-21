@@ -10,7 +10,7 @@ Start with a checked bag and change the security queue from 25 to 45 minutes. Th
 
 ## Calculation
 
-Use local 24-hour times with a constant UTC offset. Select next day explicitly if crossing midnight. The estimate adds check-in, the queue, screening and walking to the terminal arrival time. Extra time is a separate reserve. The maximum queue equals the interval before the gate deadline minus the other activities and reserve. A negative result means a zero-minute wait cannot meet that plan. Compare a further 15-minute delay. Examples are illustrative and independent of any airport feed. Allow for all other steps and confirm separate deadlines with your airline.
+Use local 24-hour times with a constant UTC offset. Select next day explicitly if crossing midnight. The estimate adds check-in, the queue, screening and walking to the terminal arrival time. Extra time is a separate reserve. The maximum queue equals the interval before the gate deadline minus the other activities and reserve. A negative result means a zero-minute wait cannot meet that plan. The terminal-to-gate total excludes your reserve. Under “What if the queue changes?”, compare the original plan with no wait or an extra 15, 30 or 60 minutes. These alternatives use the current queue as their starting point, update as you edit the plan and never overwrite your estimates. Examples are illustrative and independent of any airport feed. Allow for all other steps and confirm separate deadlines with your airline.
 
 ## Optional Arlanda board and privacy
 
